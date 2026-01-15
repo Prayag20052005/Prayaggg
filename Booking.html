@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Villa Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(120deg, #f6f9fc, #e9eef5);
+  }
+
+  .container {
+    max-width: 420px;
+    margin: 60px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #2c3e50;
+  }
+
+  label {
+    font-weight: 600;
+    color: #34495e;
+    margin-top: 12px;
+    display: block;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #dcdcdc;
+    font-size: 14px;
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .row div {
+    flex: 1;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #3498db;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #response {
+    text-align: center;
+    margin-top: 15px;
+    font-weight: 600;
+    color: green;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Villa Booking</h2>
+
+  <form id="bookingForm">
+
+    <label>Select Villa</label>
+    <select id="villa" required>
+      <option value="">-- Choose Villa --</option>
+      <option value="Villa 1">Villa 1</option>
+      <option value="Villa 2">Villa 2</option>
+      <option value="Villa 3">Villa 3</option>
+    </select>
+
+    <label>Full Name</label>
+    <input type="text" id="name" required>
+
+    <label>Mobile Number</label>
+    <input type="text" id="mobile" required>
+
+    <label>Email Address</label>
+    <input type="email" id="email">
+
+    <div class="row">
+      <div>
+        <label>Check-in</label>
+        <input type="date" id="checkin" required>
+      </div>
+      <div>
+        <label>Check-out</label>
+        <input type="date" id="checkout" required>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Guests</label>
+        <input type="number" id="guests" min="1" required>
+      </div>
+      <div>
+        <label>Total Price (₹)</label>
+        <input type="text" id="price" readonly>
+      </div>
+    </div>
+
+    <button type="submit">Book Now</button>
+  </form>
+
+  <p id="response"></p>
+</div>
+
+<script>
+const villaRates = {
+  "Villa 1": 8000,
+  "Villa 2": 10000,
+  "Villa 3": 15000
+};
+
+function calculatePrice() {
+  const villa = villaSelect.value;
+  const checkIn = new Date(checkin.value);
+  const checkOut = new Date(checkout.value);
+
+  if (!villa || !checkin.value || !checkout.value || checkOut <= checkIn) {
+    price.value = "";
+    return;
+  }
+
+  const nights = (checkOut - checkIn) / (1000 * 60 * 60 * 24);
+  price.value = nights * villaRates[villa];
+}
+
+const villaSelect = document.getElementById("villa");
+const checkin = document.getElementById("checkin");
+const checkout = document.getElementById("checkout");
+const price = document.getElementById("price");
+
+villaSelect.addEventListener("change", calculatePrice);
+checkin.addEventListener("change", calculatePrice);
+checkout.addEventListener("change", calculatePrice);
+</script>
+
+<script>
+document.getElementById("bookingForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  fetch("https://script.google.com/macros/s/AKfycbz4XRCPVyTTww8vRDeVjmLHaseNTXNXiX6sXL0ZFG3h9DRgG113qFNh0mC9cJnPywHpvw/exec", {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      villa: villa.value,
+      name: name.value,
+      mobile: mobile.value,
+      email: email.value,
+      checkin: checkin.value,
+      checkout: checkout.value,
+      guests: guests.value,
+      price: price.value
+    })
+  });
+
+  document.getElementById("response").innerText =
+    "Booking request sent successfully!";
+  bookingForm.reset();
+});
+</script>
+
+</body>
+</html>
